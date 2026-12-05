@@ -68,7 +68,7 @@ The patched LiquidEqualizerWidget is vendored from
 commit `4cf30acf164026915e08ee0067ffe4753be3ace6`, with its GPL notices and MSVC
 lifecycle/portability fixes retained. Other submodules retain their upstream pins.
 
-### Device-selection regression
+### Regression tests
 
 From the repository root in an **x64 Native Tools Command Prompt for VS 2022**:
 
@@ -78,10 +78,22 @@ if errorlevel 1 exit /b 1
 "%TEMP%\WasapiDeviceSelectionTest.exe"
 ```
 
-The standalone test covers exact-ID precedence, stale-ID recovery, missing
-devices, ambiguous names, and byte-exact Unicode metadata. The
-[Windows workflow](.github/workflows/windows.yml) runs it before building and
-packaging the application on pushes and pull requests targeting `windows`.
+The standalone device-selection test covers exact-ID precedence, stale-ID
+recovery, missing devices, ambiguous names, and byte-exact Unicode metadata.
+
+After building the Release DSP library, run the bundled high-pass regression
+from the same prompt (replace `..\build` if you used `-BuildDirectory`):
+
+```bat
+cl.exe /nologo /std:c11 /MD /W4 /D_CRT_SECURE_NO_WARNINGS /DLIBJAMESDSP_PLUGIN /Fe:"%TEMP%\LiveprogHighpassTest.exe" /Fo:"%TEMP%\LiveprogHighpassTest.obj" tests\LiveprogHighpassTest.c ..\build\libjamesdsp\release\libjamesdsp.lib
+if errorlevel 1 exit /b 1
+"%TEMP%\LiveprogHighpassTest.exe"
+```
+
+This compiles the bundled script through the real EEL engine and checks DC
+rejection, frequency response, finite output, and independent stereo state.
+The [Windows workflow](.github/workflows/windows.yml) runs both regressions on
+pushes and pull requests targeting `windows`.
 CI passes `-OutputDirectory ./dist` to both packaging scripts so artifact uploads
 use paths inside the checkout; local script defaults remain `..\dist`.
 

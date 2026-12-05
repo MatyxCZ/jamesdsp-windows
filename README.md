@@ -197,7 +197,7 @@ instance. Run one command per invocation.
 ## Building and repository layout
 
 See **[BUILD.md](BUILD.md#windows)** for toolchain requirements, build/package
-commands, and the standalone device-selection regression test. Windows uses Qt
+commands, and the device-selection/high-pass regressions. Windows uses Qt
 **5.15.2 msvc2019_64**. Release downloads include a complete source ZIP with pinned
 submodules; GitHub's automatic source archives do not include those dependencies.
 
@@ -205,12 +205,17 @@ submodules; GitHub's automatic source archives do not include those dependencies
 - `libjamesdsp/` — DSP engine and integration.
 - `3rdparty/` and `src/subprojects/` — bundled dependencies and submodules.
 - `meta/windows/` — Windows build, packaging, registration, and license notices.
-- `tests/` — standalone WASAPI device-selection regression.
+- `tests/` — WASAPI device-selection and liveprog high-pass regressions.
 - `.github/workflows/windows.yml` — Windows build and release-artifact workflow.
 
 This fork incorporates upstream commit
-[`3ea7d733c090409c00887db3bb3aaf3af79ea692`](https://github.com/Audio4Linux/JDSP4Linux/commit/3ea7d733c090409c00887db3bb3aaf3af79ea692),
-including the updated DSP engine, route-aware preset rules, and `--relink` CLI.
+[`3b92457078f4b3943393b392d9f321dfda2424f8`](https://github.com/Audio4Linux/JDSP4Linux/commit/3b92457078f4b3943393b392d9f321dfda2424f8).
+The latest update adds Linux-backend denormal protection (already present in
+WASAPI), the `CorredHRTF_Surround2_Wet64.wav` impulse response, and an updated
+high-pass script. Both assets are bundled in the Windows executable. The high-pass
+script retains the upstream 10–20000 Hz controls, adapted to JamesDSP's EEL syntax
+with independent left/right filter state. Existing custom scripts are not
+overwritten during normal asset extraction.
 
 ## Linux upstream
 

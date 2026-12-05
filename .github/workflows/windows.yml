@@ -49,6 +49,18 @@ jobs:
           & ./meta/windows/Package-Source.ps1 -OutputDirectory ./dist
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
 
+      - name: Test bundled high-pass script
+        shell: powershell
+        run: |
+          . ./meta/windows/Environment.ps1
+          Initialize-MsvcEnvironment
+          $test = Join-Path $env:RUNNER_TEMP 'LiveprogHighpassTest.exe'
+          $object = Join-Path $env:RUNNER_TEMP 'LiveprogHighpassTest.obj'
+          & cl.exe /nologo /std:c11 /MD /W4 /D_CRT_SECURE_NO_WARNINGS /DLIBJAMESDSP_PLUGIN "/Fe:$test" "/Fo:$object" ./tests/LiveprogHighpassTest.c ../build/libjamesdsp/release/libjamesdsp.lib
+          if ($LASTEXITCODE -ne 0) { throw 'High-pass test compilation failed.' }
+          & $test
+          if ($LASTEXITCODE -ne 0) { throw 'High-pass regression failed.' }
+
       - name: Upload binary and complete corresponding source
         uses: actions/upload-artifact@v4
         with:
