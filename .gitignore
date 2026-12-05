@@ -1,6 +1,30 @@
+# Local IDE settings
 *.pro.user
-build/
+*.pro.user.*
 .idea/
 *.iml
-/.qmake.stash
+.vs/
+*.suo
+
+# Shadow builds and release packages
+/build*/
 /dist/
+/debug/
+/release/
+build/
+
+# qmake and compiler outputs (including accidental in-source builds)
+.qmake.stash
+.qmake.cache
+.qmake.super
+Makefile
+Makefile.*
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h

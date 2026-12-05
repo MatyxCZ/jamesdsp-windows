@@ -1,6 +1,96 @@
-## Build from sources (Pipewire)
+# Building JamesDSP
 
-This document only contains compile instructions for the PipeWire build. Please read [INSTALL_PULSE.md](INSTALL_PULSE.md) if you want to compile the legacy PulseAudio version instead.
+## Windows
+
+### Requirements
+
+- Windows x64 and Windows PowerShell 5.1 or later.
+- Qt **5.15.2**, **msvc2019_64** kit (not MinGW).
+- Visual Studio 2022 or Build Tools with **Desktop development with C++**,
+  including the x64 MSVC tools and Windows SDK.
+- Git, including recursively initialized submodules.
+
+The scripts discover MSVC through Visual Studio Installer's `vswhere.exe`.
+Pass `-QtDir` explicitly, or set `QTDIR`, `QT_ROOT_DIR`, or `Qt5_DIR` to the Qt
+kit directory containing `bin/qmake.exe`.
+
+### Build
+
+Run from PowerShell:
+
+```powershell
+git clone --recurse-submodules https://github.com/MatyxCZ/jamesdsp-windows.git
+cd jamesdsp-windows
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\meta\windows\Build.ps1 -QtDir "C:\Qt\5.15.2\msvc2019_64"
+```
+
+For an existing checkout, initialize dependencies with:
+
+```powershell
+git submodule update --init --recursive
+```
+
+By default, the build goes into `..\build` beside the checkout. The executable
+is `..\build\src\release\jamesdsp.exe`. Use `-BuildDirectory` to choose another
+shadow-build directory; do not build in the source directory.
+
+### Package
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\meta\windows\Package.ps1 -QtDir "C:\Qt\5.15.2\msvc2019_64"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\meta\windows\Package-Source.ps1
+```
+
+The default output directory is `..\dist`:
+
+- `JamesDSP-windows-x64.zip`: Release executable, Qt plugins/DLLs, app-local
+  Microsoft C++ runtime, optional registration scripts, and license notices.
+- `JamesDSP-windows-source.zip`: committed application sources, recursively
+  pinned submodule sources, and `SOURCE_REVISION.txt`.
+
+`Package.ps1` accepts `-BuildDirectory`; use the same directory passed to
+`Build.ps1`. Both packaging scripts accept `-OutputDirectory`. Relative paths
+are resolved from the current working directory.
+
+Binary packaging uses a fresh temporary staging folder, not a copy of the build
+tree. Extract the entire binary ZIP before running the application; see the
+[installation and routing instructions](README.md#windows-installation).
+
+**Source packaging exports Git commits, not working-tree edits.** Commit release
+changes first and initialize submodules at their exact pinned revisions.
+GitHub's automatic source archives omit submodule contents; distribute the
+complete source ZIP alongside its matching binary. An extracted complete source
+ZIP can be built with `Build.ps1` without Git/network access, but generating a
+new source ZIP requires a Git checkout.
+
+The patched LiquidEqualizerWidget is vendored from
+[ThePBone/LiquidEqualizerWidget](https://github.com/ThePBone/LiquidEqualizerWidget)
+commit `4cf30acf164026915e08ee0067ffe4753be3ace6`, with its GPL notices and MSVC
+lifecycle/portability fixes retained. Other submodules retain their upstream pins.
+
+### Device-selection regression
+
+From the repository root in an **x64 Native Tools Command Prompt for VS 2022**:
+
+```bat
+cl.exe /nologo /std:c++17 /EHsc /W4 /Fe:"%TEMP%\WasapiDeviceSelectionTest.exe" /Fo:"%TEMP%\WasapiDeviceSelectionTest.obj" tests\WasapiDeviceSelectionTest.cpp
+if errorlevel 1 exit /b 1
+"%TEMP%\WasapiDeviceSelectionTest.exe"
+```
+
+The standalone test covers exact-ID precedence, stale-ID recovery, missing
+devices, ambiguous names, and byte-exact Unicode metadata. The
+[Windows workflow](.github/workflows/windows.yml) runs it before building and
+packaging the application on pushes and pull requests targeting `windows`.
+CI passes `-OutputDirectory ./dist` to both packaging scripts so artifact uploads
+use paths inside the checkout; local script defaults remain `..\dist`.
+
+## Linux (inherited upstream backend)
+
+These instructions describe the PipeWire build. Linux execution has not been
+verified for this Windows fork. For maintained Linux packages and support, use
+[Audio4Linux/JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux).
+For the legacy PulseAudio backend, see [INSTALL_PULSE.md](INSTALL_PULSE.md).
 
 ### Install dependencies
 

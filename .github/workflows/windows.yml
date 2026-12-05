@@ -44,9 +44,9 @@ jobs:
         run: |
           & ./meta/windows/Build.ps1 -QtDir $env:QT_ROOT_DIR
           if ($LASTEXITCODE -ne 0) { throw 'Windows build failed.' }
-          & ./meta/windows/Package.ps1 -QtDir $env:QT_ROOT_DIR
+          & ./meta/windows/Package.ps1 -QtDir $env:QT_ROOT_DIR -OutputDirectory ./dist
           if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed.' }
-          & ./meta/windows/Package-Source.ps1
+          & ./meta/windows/Package-Source.ps1 -OutputDirectory ./dist
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
 
       - name: Upload binary and complete corresponding source
@@ -54,7 +54,7 @@ jobs:
         with:
           name: JamesDSP-windows-release
           path: |
-            ../dist/JamesDSP-windows-x64.zip
-            ../dist/JamesDSP-windows-source.zip
+            dist/JamesDSP-windows-x64.zip
+            dist/JamesDSP-windows-source.zip
           if-no-files-found: error
           compression-level: 0

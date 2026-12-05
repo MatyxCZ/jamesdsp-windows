@@ -1,6 +1,9 @@
-## Installation for PulseAudio
+# Installation for PulseAudio (Linux)
 
-This section is dedicated to systems using PulseAudio as the audio server. If you are using PipeWire, please go [here](https://github.com/Audio4Linux/JDSP4Linux#installation).
+These are inherited upstream instructions, not Windows installation steps.
+Linux execution has not been verified for this Windows fork. For Windows, see
+the [README](README.md#windows-installation). For maintained Linux packages and
+PipeWire instructions, use [Audio4Linux/JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux).
 
 * [Flatpak](#flatpak)
 * [Arch Linux (AUR)](#arch)
@@ -10,7 +13,7 @@ This section is dedicated to systems using PulseAudio as the audio server. If yo
 
 Universal binary packages for all distros.
 
-The legacy PulseAudio build is not available on FlatHub.. You need to retrieve it from my personal repository:
+The legacy PulseAudio build is not available on Flathub. The upstream instructions use ThePBone's personal repository:
 ```
 sudo flatpak remote-add --if-not-exists thepbones-repo https://raw.githubusercontent.com/ThePBone/flatpak-repo/main/thepbone.flatpakrepo
 flatpak install me.timschneeberger.jdsp4linux.pulse
